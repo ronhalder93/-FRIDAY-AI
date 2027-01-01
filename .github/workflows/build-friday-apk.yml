@@ -1,10 +1,11 @@
-name: Build FRIDAY APK
+name: Build FRIDAY HTML APK
 
 on:
   workflow_dispatch:
   push:
     paths:
       - "android/**"
+      - "public/**"
       - ".github/workflows/build-friday-apk.yml"
 
 permissions:
@@ -22,13 +23,17 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - name: Build FRIDAY debug APK
+      - name: Package FRIDAY HTML assets
+        run: |
+          mkdir -p android/app/src/main/assets/www
+          cp -R public/. android/app/src/main/assets/www/
+      - name: Build FRIDAY HTML debug APK
         working-directory: android
         run: gradle assembleDebug
-      - name: Upload FRIDAY APK
+      - name: Upload FRIDAY HTML APK
         uses: actions/upload-artifact@v4
         with:
-          name: FRIDAY-APK
+          name: FRIDAY-HTML-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
