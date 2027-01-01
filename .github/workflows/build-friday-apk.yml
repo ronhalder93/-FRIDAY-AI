@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - "FRIDAY-Android-GitHub-Project.zip"
+      - "android/**"
       - ".github/workflows/build-friday-apk.yml"
 
 permissions:
@@ -14,38 +14,21 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Check Android project archive
-        run: |
-          test -f FRIDAY-Android-GitHub-Project.zip || {
-            echo "::error::Add FRIDAY-Android-GitHub-Project.zip to the repository root. Download it from the ChatGPT conversation and upload it to GitHub."
-            exit 1
-          }
-
-      - name: Extract Android project
-        run: unzip -q FRIDAY-Android-GitHub-Project.zip -d friday-android
-
-      - name: Set up Java
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-
-      - name: Build debug APK
-        working-directory: friday-android
+      - name: Build FRIDAY debug APK
+        working-directory: android
         run: gradle assembleDebug
-
       - name: Upload FRIDAY APK
         uses: actions/upload-artifact@v4
         with:
           name: FRIDAY-APK
-          path: friday-android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
